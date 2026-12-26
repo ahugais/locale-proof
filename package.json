@@ -1,0 +1,15 @@
+{
+  "name": "locale-proof",
+  "version": "0.1.0",
+  "description": "Finds mistakes in translation files: wrong month names, lost placeholders, look-alike letters and more",
+  "type": "module",
+  "bin": { "locale-proof": "bin/locale-proof.js" },
+  "exports": "./src/index.js",
+  "files": ["bin", "src"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "keywords": ["i18n", "l10n", "locale", "translation", "cldr", "lint"],
+  "repository": { "type": "git", "url": "git+https://github.com/ahugais/locale-proof.git" },
+  "author": "Ahmed Hugais",
+  "license": "MIT"
+}
