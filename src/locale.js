@@ -17,5 +17,14 @@ function canonical(text) {
 /** Works out the language from `ar-EG.json`, `messages.ar.json` or `ar/common.json`. */
 export function localeOf(file) {
   const name = basename(file).replace(/\.[^.]+$/, '')
-  return canonical(name) ?? canonical(name.split('.').at(-1)) ?? canonical(basename(dirname(file)))
+  const direct = canonical(name) ?? canonical(name.split('.').at(-1))
+  if (direct) return direct
+  // Some projects split a language into folders, like `ar/_lib/localize/index.ts`.
+  let folder = dirname(file)
+  for (let depth = 0; depth < 4; depth++) {
+    const found = canonical(basename(folder))
+    if (found) return found
+    folder = dirname(folder)
+  }
+  return null
 }

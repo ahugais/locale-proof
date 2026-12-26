@@ -6,7 +6,7 @@
   "bin": { "locale-proof": "bin/locale-proof.js" },
   "exports": "./src/index.js",
   "files": ["bin", "src"],
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "scripts": { "test": "node --test" },
   "keywords": ["i18n", "l10n", "locale", "translation", "cldr", "lint"],
   "repository": { "type": "git", "url": "git+https://github.com/ahugais/locale-proof.git" },
