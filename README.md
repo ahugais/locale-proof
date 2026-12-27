@@ -13,7 +13,7 @@ src/locales/sr.json (sr)
 24 files checked, 2 errors, 0 warnings
 ```
 
-It has no dependencies and works with JSON, JS and TS files. Files are read as text and never run, so it is safe to use on code you don't trust.
+It has no dependencies and works with JSON, YAML, PO, JS and TS files. Files are read as text and never run, so it is safe to use on code you don't trust.
 
 ## What it checks
 
@@ -29,7 +29,7 @@ It has no dependencies and works with JSON, JS and TS files. Files are read as t
 | `invisible-character` | Zero-width spaces, soft hyphens and lost letters |
 | `broken-encoding` | Text saved with the wrong encoding |
 
-Month and weekday names are compared with the Unicode data that comes with Node. The placeholder and opposite checks compare each file with the English one next to it.
+Month and weekday names are compared with the Unicode data that comes with Node. The placeholder and opposite checks compare each file with the English one next to it. In a PO file the original text is already there.
 
 ## Options
 
@@ -48,7 +48,7 @@ The language comes from the file or folder name: `pt-BR.json`, `ptBR.ts`, `messa
 
 - A warning is a reason to look, not proof. Some spellings are correct in one country and unusual in another.
 - It can't tell whether a translation is good, only whether something looks broken.
-- YAML and PO files are not supported yet.
+- YAML anchors and tags are skipped.
 
 ## Use it from code
 

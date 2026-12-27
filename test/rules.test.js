@@ -79,7 +79,7 @@ test('warns about a lost placeholder', () => {
 test('compares files that name the exported object differently', () => {
   const found = checkSource("export const it = { a: '{x}' }", {
     base: "export const en = { a: '{y}' }",
-    isCode: true,
+    format: 'code',
   })
   assert.equal(found.length, 1)
 })
@@ -106,10 +106,46 @@ test('finds translated commas and a select without other', () => {
 })
 
 test('reads placeholders but not the text inside plurals', () => {
-  assert.deepEqual([...placeholders('{{ a }} {b, plural, other {{c}}} %s 50% off')], ['{a}', '{b}', '%s'])
+  assert.deepEqual([...placeholders('{{ a }} {b, plural, other {{c}}} %2$s 50% off')], ['{a}', '{b}', '%s'])
 })
 
 test('counts the edits between two words', () => {
   assert.equal(distance('kitten', 'sitting'), 3)
   assert.equal(distance('', 'abc'), 3)
+})
+
+test('reads Python and Symfony placeholders', () => {
+  assert.deepEqual([...placeholders('%(name)s %count% 5% of 10%')], ['%(name)s', '%count%'])
+})
+
+test('compares YAML files with a language at the top', () => {
+  const options = { format: 'yaml', locale: 'fr', base: 'en:\n  hi: "Hi %{name}"' }
+  assert.equal(checkSource('fr:\n  hi: "Salut %{nom}"', options).length, 1)
+  assert.equal(checkSource('fr:\n  hi: "Salut %{name}"', options).length, 0)
+})
+
+test('compares each PO entry with its original', () => {
+  const source = `msgid ""
+msgstr "Language: it\\n"
+
+msgid "Hi %(name)s"
+msgstr "Ciao %(nome)s"
+
+#, fuzzy
+msgid "Bye %s"
+msgstr "Ciao"
+
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] "un file"
+msgstr[1] "%d file"
+`
+  const found = checkSource(source, { format: 'po', locale: 'it' })
+  assert.deepEqual(found.map((p) => [p.rule, p.line]), [['placeholder', 5]])
+})
+
+test('uses the English PO file when entries have an id', () => {
+  const options = { format: 'po', locale: 'cs', base: 'msgid "a.title"\nmsgstr "{site} Admin"' }
+  assert.deepEqual(checkSource('msgid "a.title"\nmsgstr "Web {site}"', options), [])
+  assert.equal(checkSource('msgid "a.title"\nmsgstr "Web {web}"', options).length, 1)
 })

@@ -1,3 +1,5 @@
+import { localeOf } from '../locale.js'
+
 // Checks a translation against the same file in the base language.
 
 const OPPOSITES = [
@@ -35,7 +37,9 @@ export function placeholders(text) {
       depth = Math.max(0, depth - 1)
     }
   }
-  for (const [match] of text.matchAll(/%(\d+\$)?[sd@](?!\p{L})/gu)) found.add(match)
+  // %1$s and %s are the same placeholder, the number only sets the order.
+  for (const [, letter] of text.matchAll(/%(?:\d+\$)?([sd@])(?!\p{L})/gu)) found.add(`%${letter}`)
+  for (const [match] of text.matchAll(/%\([\w.]+\)[sdif]|%[a-z_]\w+%/gi)) found.add(match)
   return found
 }
 
@@ -56,15 +60,24 @@ function areOpposites(a, b) {
   return OPPOSITES.some((pair) => pair.includes(changed[0][0]) && pair.includes(changed[0][1]))
 }
 
-// `const en = {` and `const fr = {` hold the same keys under different names.
-const index = (entries, isCode) =>
-  new Map(entries.map((entry) => [entry.path.slice(isCode ? 1 : 0).join('.'), entry]))
+// `const en = {` and `const fr = {`, or `en:` and `fr:` at the top of a YAML
+// file, hold the same keys under different names.
+function index(entries, format) {
+  const root = entries[0]?.path[0]
+  const named =
+    format === 'code' ||
+    (format !== 'po' &&
+      entries.every((entry) => entry.path.length > 1 && entry.path[0] === root) &&
+      localeOf(`${root}.json`) !== null)
+  const key = ({ path }) => path.slice(named && path.length > 1 ? 1 : 0).join('.')
+  return new Map(entries.map((entry) => [key(entry), entry]))
+}
 
-export function compare({ entries, base, isCode }) {
+export function compare({ entries, base, format }) {
   if (!base) return []
   const problems = []
-  const source = index(base, isCode)
-  const target = index(entries, isCode)
+  const source = index(base, format)
+  const target = index(entries, format)
 
   for (const [key, entry] of target) {
     const original = source.get(key)
@@ -81,7 +94,8 @@ export function compare({ entries, base, isCode }) {
         level: 'error',
         message: `uses ${extra}, which the base text does not have${hint}`,
       })
-    } else if (lost) {
+    } else if (lost && !entry.plural) {
+      // A plural form for one or two can leave the number out.
       problems.push({ ...entry, rule: 'placeholder', level: 'warning', message: `lost ${lost}` })
     }
   }
