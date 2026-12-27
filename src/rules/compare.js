@@ -37,6 +37,8 @@ export function placeholders(text) {
       depth = Math.max(0, depth - 1)
     }
   }
+  // "%d.%m.%Y" is a date pattern, and every language orders it its own way.
+  if (/%-?[YymBbHI]/.test(text)) return found
   // %1$s and %s are the same placeholder, the number only sets the order.
   for (const [, letter] of text.matchAll(/%(?:\d+\$)?([sd@])(?!\p{L})/gu)) found.add(`%${letter}`)
   for (const [match] of text.matchAll(/%\([\w.]+\)[sdif]|%[a-z_]\w+%/gi)) found.add(match)
@@ -86,6 +88,8 @@ export function compare({ entries, base, format }) {
     const got = placeholders(entry.value)
     const lost = [...wanted].filter((name) => !got.has(name)).join(', ')
     const extra = [...got].filter((name) => !wanted.has(name)).join(', ')
+    // English often writes "a file" where other languages need the number.
+    if (extra && !lost && /(^|[._])(zero|one|two)$/.test(key)) continue
     if (extra) {
       const hint = lost ? ` (it has ${lost})` : ''
       problems.push({

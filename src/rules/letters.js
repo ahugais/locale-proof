@@ -15,7 +15,7 @@ const NEEDS_ZERO_WIDTH_SPACE = new Set(['km', 'lo', 'my', 'th'])
 
 // Markup and placeholders are not words.
 const stripCode = (text) =>
-  text.replace(/<[^>]*>|\$?\{+[^{}]*\}+|%\w|&\w+;|https?:\/\/\S+/g, ' ')
+  text.replace(/<[^>]*>|\$?\{+[^{}]*\}+|%\([\w.]+\)[sdif]|%\w|&\w+;|https?:\/\/\S+/g, ' ')
 
 const codePoint = (char) => `U+${char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`
 

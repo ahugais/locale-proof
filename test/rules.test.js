@@ -144,6 +144,17 @@ msgstr[1] "%d file"
   assert.deepEqual(found.map((p) => [p.rule, p.line]), [['placeholder', 5]])
 })
 
+test('leaves date patterns and singular forms alone', () => {
+  assert.deepEqual([...placeholders('%d.%m.%Y %H.%M')], [])
+  const base = '{"file_one": "a file", "file": "a file"}'
+  const found = checkSource('{"file_one": "{n} fil", "file": "{n} fil"}', { locale: 'da', base })
+  assert.deepEqual(found.map((p) => p.path.join('.')), ['file'])
+})
+
+test('does not read Python placeholders as letters', () => {
+  assert.deepEqual(checkSource('{"a": "%(link)sвлезте%(end)s"}', { locale: 'bg' }), [])
+})
+
 test('uses the English PO file when entries have an id', () => {
   const options = { format: 'po', locale: 'cs', base: 'msgid "a.title"\nmsgstr "{site} Admin"' }
   assert.deepEqual(checkSource('msgid "a.title"\nmsgstr "Web {site}"', options), [])
